@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Báo cáo GTCG – BIDV</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.10);
+      padding: 40px 44px;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .logo-icon {
+      width: 40px; height: 40px;
+      background: #005bab;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo-icon svg { width: 22px; height: 22px; fill: #fff; }
+    .logo-text { font-size: 18px; font-weight: 700; color: #1a1a2e; line-height: 1.2; }
+    .logo-sub  { font-size: 12px; color: #888; font-weight: 400; }
+
+    h2 { font-size: 20px; font-weight: 700; color: #1a1a2e; margin-bottom: 6px; }
+    .desc { font-size: 13.5px; color: #666; margin-bottom: 28px; line-height: 1.6; }
+
+    /* Drop zone */
+    .drop-zone {
+      border: 2px dashed #c5d0de;
+      border-radius: 8px;
+      padding: 32px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+      position: relative;
+      margin-bottom: 20px;
+    }
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: #005bab;
+      background: #f0f6ff;
+    }
+    .drop-zone input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+    .drop-icon { font-size: 32px; margin-bottom: 10px; }
+    .drop-label { font-size: 14px; color: #444; font-weight: 500; }
+    .drop-hint  { font-size: 12px; color: #999; margin-top: 4px; }
+    .file-name  {
+      font-size: 13px; color: #005bab; font-weight: 600;
+      margin-top: 10px; word-break: break-all;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%; padding: 13px;
+      border: none; border-radius: 8px;
+      font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: background .2s, opacity .2s;
+    }
+    .btn-primary { background: #005bab; color: #fff; margin-bottom: 10px; }
+    .btn-primary:hover:not(:disabled) { background: #004a8f; }
+    .btn-primary:disabled { opacity: .55; cursor: not-allowed; }
+    .btn-secondary { background: #f0f2f5; color: #444; font-size: 13px; padding: 10px; }
+    .btn-secondary:hover { background: #e4e7ec; }
+
+    /* Status */
+    .status {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      margin-bottom: 16px;
+    }
+    .status.show { display: flex; }
+    .status.loading { background: #eef4ff; color: #1d4ed8; }
+    .status.success { background: #ecfdf5; color: #065f46; }
+    .status.error   { background: #fef2f2; color: #991b1b; }
+
+    .spinner {
+      width: 18px; height: 18px; flex-shrink: 0;
+      border: 2.5px solid currentColor; border-top-color: transparent;
+      border-radius: 50%; animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .divider { border: none; border-top: 1px solid #eee; margin: 20px 0; }
+
+    .section-title { font-size: 12px; font-weight: 600; color: #999; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 10px; }
+
+    /* Encrypt section */
+    .encrypt-row { display: flex; gap: 8px; align-items: center; }
+    .encrypt-row .drop-mini {
+      flex: 1; border: 1.5px dashed #c5d0de; border-radius: 6px;
+      padding: 10px 12px; font-size: 13px; color: #888; cursor: pointer;
+      position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .encrypt-row .drop-mini input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+    .encrypt-row .drop-mini.has-file { color: #005bab; border-color: #005bab; font-weight: 500; }
+    .btn-enc { flex-shrink: 0; padding: 10px 16px; font-size: 13px; font-weight: 600; background: #005bab; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+    .btn-enc:hover:not(:disabled) { background: #004a8f; }
+    .btn-enc:disabled { opacity: .5; cursor: not-allowed; }
+
+    .status-enc { display:none; font-size:12.5px; margin-top:8px; padding: 8px 10px; border-radius:6px; }
+    .status-enc.show { display: block; }
+    .status-enc.loading { background:#eef4ff; color:#1d4ed8; }
+    .status-enc.success { background:#ecfdf5; color:#065f46; }
+    .status-enc.error   { background:#fef2f2; color:#991b1b; }
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <!-- Logo -->
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm-1 1.5L18.5 9H13V3.5zM6 20V4h5v7h7v9H6z"/></svg>
+    </div>
+    <div>
+      <div class="logo-text">BIDV Treasury</div>
+      <div class="logo-sub">Công cụ tạo báo cáo GTCG</div>
+    </div>
+  </div>
+
+  <!-- Report section -->
+  <h2>Tạo báo cáo từ file HNX</h2>
+  <p class="desc">Upload file dữ liệu HNX (.xlsx), hệ thống sẽ tự động điền vào template và trả về <strong>baocao.xlsx</strong>.</p>
+
+  <div class="drop-zone" id="dropZone">
+    <input type="file" id="fileInput" accept=".xlsx,.xls" />
+    <div class="drop-icon">📂</div>
+    <div class="drop-label">Kéo thả file vào đây hoặc <u>chọn file</u></div>
+    <div class="drop-hint">Chỉ nhận file .xlsx — tối đa 50 MB</div>
+    <div class="file-name" id="fileName"></div>
+  </div>
+
+  <div class="status loading" id="statusMsg">
+    <div class="spinner"></div>
+    <span id="statusText">Đang xử lý, vui lòng chờ…</span>
+  </div>
+
+  <button class="btn btn-primary" id="submitBtn" disabled onclick="submitReport()">
+    ⬇ Tạo & tải báo cáo
+  </button>
+  <button class="btn btn-secondary" onclick="downloadTemplate()">
+    📄 Tải template trắng
+  </button>
+
+  <hr class="divider" />
+
+  <!-- Encrypt section -->
+  <div class="section-title">Mã hóa file (ZIP có mật khẩu)</div>
+  <div class="encrypt-row">
+    <div class="drop-mini" id="encDropLabel">
+      <input type="file" id="encFileInput" onchange="onEncFileChange()" />
+      Chọn file cần mã hóa…
+    </div>
+    <button class="btn-enc" id="encBtn" disabled onclick="submitEncrypt()">🔒 Mã hóa</button>
+  </div>
+  <div class="status-enc" id="statusEnc"></div>
+
+</div>
+
+<script>
+  const fileInput  = document.getElementById('fileInput');
+  const dropZone   = document.getElementById('dropZone');
+  const fileNameEl = document.getElementById('fileName');
+  const submitBtn  = document.getElementById('submitBtn');
+  const statusMsg  = document.getElementById('statusMsg');
+  const statusText = document.getElementById('statusText');
+
+  // Drag & drop
+  dropZone.addEventListener('dragover',  e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault(); dropZone.classList.remove('drag-over');
+    const f = e.dataTransfer.files[0];
+    if (f) setFile(f);
+  });
+  fileInput.addEventListener('change', () => fileInput.files[0] && setFile(fileInput.files[0]));
+
+  function setFile(f) {
+    fileNameEl.textContent = '📎 ' + f.name;
+    submitBtn.disabled = false;
+    setStatus('', '');
+  }
+
+  function setStatus(type, msg) {
+    statusMsg.className = 'status' + (type ? ' show ' + type : '');
+    statusText.textContent = msg;
+  }
+
+  async function submitReport() {
+    const file = fileInput.files[0];
+    if (!file) return;
+    submitBtn.disabled = true;
+    setStatus('loading', 'Đang xử lý, vui lòng chờ…');
+
+    const form = new FormData();
+    form.append('file', file);
+
+    try {
+      const res = await fetch('/api/file/create-report', { method: 'POST', body: form });
+      if (!res.ok) {
+        const msg = await res.text().catch(() => res.statusText);
+        throw new Error(msg || `Lỗi server (${res.status})`);
+      }
+      const blob = await res.blob();
+      triggerDownload(blob, 'baocao.xlsx');
+      setStatus('success', '✅ Tạo báo cáo thành công! File đang được tải về.');
+    } catch (err) {
+      setStatus('error', '❌ ' + err.message);
+    } finally {
+      submitBtn.disabled = false;
+    }
+  }
+
+  function downloadTemplate() {
+    window.location.href = '/api/file/template';
+  }
+
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
+
+  // Encrypt
+  const encFileInput  = document.getElementById('encFileInput');
+  const encDropLabel  = document.getElementById('encDropLabel');
+  const encBtn        = document.getElementById('encBtn');
+  const statusEnc     = document.getElementById('statusEnc');
+
+  function onEncFileChange() {
+    const f = encFileInput.files[0];
+    if (!f) return;
+    encDropLabel.textContent = '📎 ' + f.name;
+    encDropLabel.classList.add('has-file');
+    // re-append input (removed when textContent was set)
+    encDropLabel.appendChild(encFileInput);
+    encBtn.disabled = false;
+    statusEnc.className = 'status-enc';
+  }
+
+  async function submitEncrypt() {
+    const file = encFileInput.files[0];
+    if (!file) return;
+    encBtn.disabled = true;
+    statusEnc.className = 'status-enc show loading';
+    statusEnc.textContent = '🔒 Đang mã hóa…';
+
+    const form = new FormData();
+    form.append('file', file);
+
+    try {
+      const res = await fetch('/api/file/encrypt', { method: 'POST', body: form });
+      if (!res.ok) throw new Error(await res.text().catch(() => res.statusText));
+      const blob = await res.blob();
+      triggerDownload(blob, 'protected.zip');
+      statusEnc.className = 'status-enc show success';
+      statusEnc.textContent = '✅ Mã hóa thành công! File protected.zip đang tải về.';
+    } catch (err) {
+      statusEnc.className = 'status-enc show error';
+      statusEnc.textContent = '❌ ' + err.message;
+    } finally {
+      encBtn.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>
